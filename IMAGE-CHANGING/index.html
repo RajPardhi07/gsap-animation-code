@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #fff;
+        }
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .revealers {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 2;
+        }
+
+        .revealer {
+            flex: 1;
+            width: 100%;
+            z-index: 9999;
+            background-color: #fff;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+        }
+
+        .images {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        .img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1.5);
+            width: 100%;
+            height: 100%;
+            visibility: hidden;
+            will-change: transform;
+            opacity: 0;
+        }
+
+        .img:first-child {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .img.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .images.stacked-container {
+            position: fixed;
+            left: 2em;
+            bottom: 2em;
+            width: auto;
+            height: auto;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: flex-start;
+            gap: 1em;
+            transform: none;
+            will-change: transform;
+        }
+
+        .img.stacked {
+            position: relative;
+            width: 150px;
+            height: 100px;
+            transform: none;
+            top: auto;
+            left: auto;
+            opacity: 1;
+            visibility: visible;
+            will-change: transform;
+        }
+
+        .hero-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .site-logo {
+            position: absolute;
+            top: 2em;
+            left: 2em;
+            display: flex;
+            gap: 1em;
+        }
+
+        .site-logo h1 {
+            color: #000;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 5vw;
+            font-weight: 500;
+            line-height: 1;
+            opacity: 0;
+            letter-spacing: -0.01em;
+        }
+
+        .site-logo h1 sup {
+            position: absolute;
+            top: -0.125em;
+            font-size: 2rem;
+        }
+
+        .nav {
+            position: absolute;
+            right: 0;
+            width: 50%;
+            padding: 2em;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1em;
+        }
+
+        .nav .nav-item p {
+            position: relative;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .cover-img {
+            position: absolute;
+            right: 2em;
+            bottom: 2em;
+            width: 40%;
+            height: 50%;
+            clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0% 100%);
+        }
+
+        .cover-img img {
+            filter: saturate(0);
+        }
+
+        .site-info {
+            position: absolute;
+            bottom: 2em;
+            left: 2em;
+            width: 50%;
+            height: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .site-info .row {
+            display: flex;
+            gap: 2em;
+        }
+
+        .site-info .row .col {
+            flex: 1;
+        }
+
+        .site-info h2 {
+            font-size: 25px;
+            font-weight: 500;
+            line-height: 1.25;
+        }
+
+        .site-info p {
+            text-transform: uppercase;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 11px;
+            font-weight: 500;
+            color: #000;
+        }
+
+        .site-info .row:nth-child(2) .col:nth-child(2) {
+            display: flex;
+        }
+
+        .address, .socials {
+            flex: 1;
+        }
+
+        .address p, .socials p {
+            line-height: 1.25;
+        }
+
+        .word, .nav-item, .line {
+            clip-path: polygon(0, 0, 100% 0, 100% 100%, 0% 100%);
+        }
+
+        .word h1, .nav-item p, .site-info h2, .line span, .line p {
+            position: relative;
+            will-change: transform;
+            opacity: 0;
+        }
+
+        .site-info h2 .line span {
+            display: flex;
+            transform: translateY(100%);
+        }
+
+        .word h1, .nav-item p, .line p {
+            transform: translateY(100%);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="revealers">
+            <div class="revealer r-1"></div>
+            <div class="revealer r-2"></div>
+        </div>
+
+        <div class="images">
+            <div class="img"><img src="./assets/img1.jpeg" alt=""></div>
+            <div class="img"><img src="./assets/img2.jpeg" alt=""></div>
+            <div class="img"><img src="./assets/img3.jpeg" alt=""></div>
+            <div class="img"><img src="./assets/img4.jpeg" alt=""></div>
+            <div class="img"><img src="./assets/img5.jpeg" alt=""></div>
+            <div class="img main"><img src="./assets/img6.jpeg" alt=""></div>
+            <div class="img main"><img src="./assets/img7.jpeg" alt=""></div>
+            <div class="img main"><img src="./assets/img1.jpeg" alt=""></div>
+        </div>
+
+        <div class="hero-content">
+            <div class="site-logo">
+                <div class="word">
+                    <h1>Arc</h1>
+                </div>
+                <div class="word">
+                    <h1>Worldwide <sup>&copy;</sup></h1>
+                </div>
+            </div>
+
+            <div class="nav">
+                <div class="nav-item">
+                    <p>About</p>
+                </div>
+                <div class="nav-item">
+                    <p>Work</p>
+                </div>
+                <div class="nav-item">
+                    <p>Journal</p>
+                </div>
+                <div class="nav-item">
+                    <p>Contact</p>
+                </div>
+            </div>
+
+            <div class="cover-img">
+                <img src="./assets/Team_988bbb0c2a.webp" alt="">
+            </div>
+
+            <div class="site-info">
+                <div class="row">
+                    <div class="col">
+                        <div class="line">
+                            <p>Featured work</p>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <h2>
+                            Arc is a contemparary fashion brand redefining elegance with
+                            timeless design and innovative aesthetics.
+                        </h2>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col"></div>
+                    <div class="col">
+                        <div class="address">
+                            <div class="line">
+                                <p>Arc Studio</p>
+                            </div>
+                            <div class="line">
+                                <p>Riverstone Building</p>
+                            </div>
+                            <div class="line">
+                                <p>- 28 Orchard Lane</p>
+                            </div>
+                            <div class="line">
+                                <p>N1 4DX</p>
+                            </div>
+                        </div>
+
+                        <div class="socials">
+                            <div class="line">
+                                <p>say@line.com</p>
+                            </div>
+                            <div class="line">
+                                <p>Instagram</p>
+                            </div>
+                            <div class="line">
+                                <p>Linkedin</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"
+        integrity="sha512-NcZdtrT77bJr4STcmsGAESr06BYGE8woZdSdEgqnpyqac7sugNO+Tr4bGwGF3MsnEkGKhU2KL2xh6Ec+BqsaHA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/Flip.min.js"
+        integrity="sha512-BQAAkzDHfly7jPwVhh0SpGxbvjRNEapCNkJ0VNSMFervZLsaeUch4P92skLoD70NXWlI1GOgrXRfR50b/quSSg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13/dist/CustomEase.min.js"></script>
+    <script src="https://unpkg.com/split-type"></script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Custom eases
+            CustomEase.create(
+                "hop",
+                "M0,0 C0.355,0.022 0.448,0.079 0.5,0.5 0.542,0.846 0.615,1 1,1"
+            );
+            
+            CustomEase.create(
+                "hop2",
+                "M0,0 C0.078,0.617 0.114,0.716 0.255,0.828 0.373,0.922 0.561,1 1,1"
+            );
+
+            // Split text animation
+            const splitH2 = new SplitType(".site-info h2", {
+                types: "lines",
+            });
+
+            splitH2.lines.forEach((line) => {
+                const text = line.textContent;
+                const wrapper = document.createElement("div");
+                wrapper.classList = "line";
+                const span = document.createElement("span");
+                span.textContent = text;
+                wrapper.appendChild(span);
+                line.parentNode.replaceChild(wrapper, line);
+            });
+
+            // Timeline setup
+            const mainTl = gsap.timeline();
+            const revealerTl = gsap.timeline();
+            const scaleTl = gsap.timeline();
+
+            // Revealer animation
+            revealerTl.to(".r-1", {
+                clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)",
+                duration: 1.5,
+                ease: "hop"
+            }).to(".r-2", {
+                clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
+                duration: 1.5,
+                ease: "hop"
+            }, "<");
+
+            // Modified scale timeline for direct image transitions
+            scaleTl.to(".img:first-child", {
+                scale: 1,
+                duration: 3,
+                ease: "power4.inOut",
+            });
+
+            const images = document.querySelectorAll(".img:not(:first-child)");
+            let currentImageIndex = 0;
+
+            // Function to show next image directly
+            function showNextImage() {
+                if (currentImageIndex < images.length) {
+                    // Hide current active image immediately
+                    const currentActive = document.querySelector(".img.active") || document.querySelector(".img:first-child");
+                    if (currentActive) {
+                        gsap.set(currentActive, {
+                            opacity: 0,
+                            visibility: "hidden"
+                        });
+                    }
+
+                    // Show next image immediately
+                    const nextImage = images[currentImageIndex];
+                    gsap.set(nextImage, {
+                        opacity: 1,
+                        visibility: "visible",
+                        scale: 1
+                    });
+                    
+                    nextImage.classList.add("active");
+                    currentImageIndex++;
+                    
+                    return nextImage;
+                }
+                return null;
+            }
+
+            // Create timeline for sequential image showing
+            images.forEach((img, index) => {
+                scaleTl.call(showNextImage, [], index === 0 ? ">-0.5" : ">0.3");
+            });
+
+            // Main timeline - revealer aur scale animation saath start honge
+            mainTl
+                .add(revealerTl)
+                .add(scaleTl, "<")
+                .add(() => {
+                    // Clean up non-main images
+                    document
+                        .querySelectorAll(".img:not(.main)")
+                        .forEach((img) => img.remove());
+
+                    const state = Flip.getState(".main");
+
+                    const imagesContainer = document.querySelector(".images");
+                    imagesContainer.classList.add("stacked-container");
+
+                    document.querySelectorAll(".main").forEach((img, i) => {
+                        img.classList.add("stacked");
+                        img.style.order = i;
+                        gsap.set(".img.stacked", {
+                            clearProps: "transform, top, left",
+                        });
+                    });
+
+                    return Flip.from(state, {
+                        duration: 2,
+                        ease: "hop",
+                        absolute: true,
+                        stagger: {
+                            amount: -0.3,
+                        },
+                    });
+                })
+                .to(".word h1, .nav-item p, .line p, .site-info h2, .line span", {
+                    y: 0,
+                    duration: 3,
+                    ease: "hop2",
+                    stagger: 0.1,
+                    delay: 1.25,
+                    opacity: 1
+                })
+                .to(".cover-img", {
+                    clipPath: "polygon(0% 100%, 100% 100%, 100% 0%, 0% 0%)",
+                    duration: 1,
+                    ease: "hop",
+                    delay: -4.75
+                });
+        });
+    </script>
+</body>
+
+</html>
